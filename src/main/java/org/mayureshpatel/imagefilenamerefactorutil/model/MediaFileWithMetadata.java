@@ -1,6 +1,5 @@
-package model;
+package org.mayureshpatel.imagefilenamerefactorutil.model;
 
-import com.drew.metadata.Metadata;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;

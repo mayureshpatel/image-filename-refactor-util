@@ -1,4 +1,4 @@
-package exception;
+package org.mayureshpatel.imagefilenamerefactorutil.exception;
 
 import lombok.Data;
 import lombok.EqualsAndHashCode;

@@ -1,4 +1,4 @@
-package model;
+package org.mayureshpatel.imagefilenamerefactorutil.model;
 
 import lombok.Data;
 import lombok.NoArgsConstructor;
