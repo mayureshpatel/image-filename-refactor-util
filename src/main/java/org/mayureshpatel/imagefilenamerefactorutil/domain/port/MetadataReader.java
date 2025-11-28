@@ -1,7 +1,7 @@
-package org.mayureshpatel.imagefilenamerefactorutil.port;
+package org.mayureshpatel.imagefilenamerefactorutil.domain.port;
 
-import org.mayureshpatel.imagefilenamerefactorutil.model.MediaFile;
-import org.mayureshpatel.imagefilenamerefactorutil.model.MetadataSnapshot;
+import org.mayureshpatel.imagefilenamerefactorutil.domain.model.MediaFile;
+import org.mayureshpatel.imagefilenamerefactorutil.domain.model.MetadataSnapshot;
 
 public interface MetadataReader {
 

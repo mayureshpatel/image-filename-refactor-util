@@ -1,4 +1,4 @@
-package org.mayureshpatel.imagefilenamerefactorutil.metadata;
+package org.mayureshpatel.imagefilenamerefactorutil.adapters.metadata;
 
 
 import com.drew.imaging.ImageMetadataReader;
@@ -12,11 +12,11 @@ import com.drew.metadata.jpeg.JpegDirectory;
 import com.drew.metadata.png.PngDirectory;
 import com.drew.metadata.webp.WebpDirectory;
 import lombok.extern.slf4j.Slf4j;
-import org.mayureshpatel.imagefilenamerefactorutil.exception.MetadataReadException;
-import org.mayureshpatel.imagefilenamerefactorutil.model.MediaFile;
-import org.mayureshpatel.imagefilenamerefactorutil.model.MediaType;
-import org.mayureshpatel.imagefilenamerefactorutil.model.MetadataSnapshot;
-import org.mayureshpatel.imagefilenamerefactorutil.port.MetadataReader;
+import org.mayureshpatel.imagefilenamerefactorutil.domain.exception.MetadataReadException;
+import org.mayureshpatel.imagefilenamerefactorutil.domain.model.MediaFile;
+import org.mayureshpatel.imagefilenamerefactorutil.domain.model.MediaType;
+import org.mayureshpatel.imagefilenamerefactorutil.domain.model.MetadataSnapshot;
+import org.mayureshpatel.imagefilenamerefactorutil.domain.port.MetadataReader;
 import org.springframework.stereotype.Component;
 
 import java.io.File;

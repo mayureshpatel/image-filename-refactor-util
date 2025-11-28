@@ -1,12 +1,12 @@
-package org.mayureshpatel.imagefilenamerefactorutil.service;
+package org.mayureshpatel.imagefilenamerefactorutil.application.scan;
 
-import org.mayureshpatel.imagefilenamerefactorutil.port.MediaFileScanner;
-import org.mayureshpatel.imagefilenamerefactorutil.port.MetadataReader;
-import org.mayureshpatel.imagefilenamerefactorutil.exception.MetadataReadException;
+import org.mayureshpatel.imagefilenamerefactorutil.domain.port.MediaFileScanner;
+import org.mayureshpatel.imagefilenamerefactorutil.domain.port.MetadataReader;
+import org.mayureshpatel.imagefilenamerefactorutil.domain.exception.MetadataReadException;
 import lombok.extern.slf4j.Slf4j;
-import org.mayureshpatel.imagefilenamerefactorutil.model.MediaFile;
-import org.mayureshpatel.imagefilenamerefactorutil.model.MediaFileWithMetadata;
-import org.mayureshpatel.imagefilenamerefactorutil.model.MetadataSnapshot;
+import org.mayureshpatel.imagefilenamerefactorutil.domain.model.MediaFile;
+import org.mayureshpatel.imagefilenamerefactorutil.domain.model.MediaFileWithMetadata;
+import org.mayureshpatel.imagefilenamerefactorutil.domain.model.MetadataSnapshot;
 import org.springframework.stereotype.Service;
 
 import java.nio.file.Path;

@@ -1,11 +1,11 @@
 package org.mayureshpatel.imagefilenamerefactorutil;
 
 import lombok.extern.slf4j.Slf4j;
-import org.mayureshpatel.imagefilenamerefactorutil.application.InspectSingleFileService;
-import org.mayureshpatel.imagefilenamerefactorutil.model.MediaFile;
-import org.mayureshpatel.imagefilenamerefactorutil.model.MediaFileWithMetadata;
-import org.mayureshpatel.imagefilenamerefactorutil.model.MetadataSnapshot;
-import org.mayureshpatel.imagefilenamerefactorutil.service.ScanAndExtractMetadataService;
+import org.mayureshpatel.imagefilenamerefactorutil.application.inspect.InspectSingleFileService;
+import org.mayureshpatel.imagefilenamerefactorutil.domain.model.MediaFile;
+import org.mayureshpatel.imagefilenamerefactorutil.domain.model.MediaFileWithMetadata;
+import org.mayureshpatel.imagefilenamerefactorutil.domain.model.MetadataSnapshot;
+import org.mayureshpatel.imagefilenamerefactorutil.application.scan.ScanAndExtractMetadataService;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

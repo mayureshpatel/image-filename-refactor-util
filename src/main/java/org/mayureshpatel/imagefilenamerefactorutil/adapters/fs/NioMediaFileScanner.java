@@ -1,9 +1,9 @@
-package org.mayureshpatel.imagefilenamerefactorutil.infrastructure;
+package org.mayureshpatel.imagefilenamerefactorutil.adapters.fs;
 
 import lombok.extern.slf4j.Slf4j;
-import org.mayureshpatel.imagefilenamerefactorutil.model.MediaFile;
-import org.mayureshpatel.imagefilenamerefactorutil.model.MediaType;
-import org.mayureshpatel.imagefilenamerefactorutil.port.MediaFileScanner;
+import org.mayureshpatel.imagefilenamerefactorutil.domain.model.MediaFile;
+import org.mayureshpatel.imagefilenamerefactorutil.domain.model.MediaType;
+import org.mayureshpatel.imagefilenamerefactorutil.domain.port.MediaFileScanner;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;

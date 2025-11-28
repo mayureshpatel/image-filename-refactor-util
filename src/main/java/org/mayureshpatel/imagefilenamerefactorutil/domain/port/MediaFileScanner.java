@@ -1,6 +1,6 @@
-package org.mayureshpatel.imagefilenamerefactorutil.port;
+package org.mayureshpatel.imagefilenamerefactorutil.domain.port;
 
-import org.mayureshpatel.imagefilenamerefactorutil.model.MediaFile;
+import org.mayureshpatel.imagefilenamerefactorutil.domain.model.MediaFile;
 
 import java.nio.file.Path;
 import java.util.List;
