@@ -13,14 +13,16 @@ import com.drew.metadata.png.PngDirectory;
 import com.drew.metadata.webp.WebpDirectory;
 import lombok.extern.slf4j.Slf4j;
 import org.mayureshpatel.imagefilenamerefactorutil.exception.MetadataReadException;
-import org.mayureshpatel.imagefilenamerefactorutil.model.MediaType;
-import org.mayureshpatel.imagefilenamerefactorutil.port.MetadataReader;
 import org.mayureshpatel.imagefilenamerefactorutil.model.MediaFile;
+import org.mayureshpatel.imagefilenamerefactorutil.model.MediaType;
 import org.mayureshpatel.imagefilenamerefactorutil.model.MetadataSnapshot;
+import org.mayureshpatel.imagefilenamerefactorutil.port.MetadataReader;
 import org.springframework.stereotype.Component;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.time.Instant;
 import java.util.Date;
 import java.util.LinkedHashMap;
@@ -29,8 +31,6 @@ import java.util.Map;
 @Component
 @Slf4j
 public class MetadataExtractorMetadataReader implements MetadataReader {
-
-
     @Override
     public MetadataSnapshot readMetadata(MediaFile mediaFile) {
         File ioFile = mediaFile.getPath().toFile();
@@ -39,15 +39,37 @@ public class MetadataExtractorMetadataReader implements MetadataReader {
             Metadata metadata = ImageMetadataReader.readMetadata(ioFile);
 
             Instant takenAt = extractTakenAt(metadata);
+            Instant creationTime = null;
+            Instant modifiedTime = null;
             Integer width = extractWidth(metadata, mediaFile.getMediaType());
             Integer height = extractHeight(metadata, mediaFile.getMediaType());
             String cameraModel = extractCameraModel(metadata);
-
             Map<String, String> rawTags = extractRawTags(metadata);
 
-            return new MetadataSnapshot(takenAt, width, height, cameraModel, rawTags);
-        } catch(ImageProcessingException | IOException e) {
-            throw new MetadataReadException("Failed to read metadata for " + ioFile.getPath(), e);
+            try {
+                BasicFileAttributes attrs = Files.readAttributes(mediaFile.getPath(), BasicFileAttributes.class);
+
+                if (attrs.creationTime() != null) {
+                    creationTime = attrs.creationTime().toInstant();
+                }
+                if (attrs.lastModifiedTime() != null) {
+                    modifiedTime = attrs.lastModifiedTime().toInstant();
+                }
+            } catch (IOException ex) {
+                log.warn("Failed to read file attributes for {}: {}", mediaFile.getPath(), ex.getMessage());
+            }
+
+            return new MetadataSnapshot(
+                    takenAt,
+                    creationTime,
+                    modifiedTime,
+                    width,
+                    height,
+                    cameraModel,
+                    rawTags
+            );
+        } catch (ImageProcessingException | IOException e) {
+            throw new MetadataReadException("Failed to read metadata for " + mediaFile.getPath(), e);
         }
     }
 

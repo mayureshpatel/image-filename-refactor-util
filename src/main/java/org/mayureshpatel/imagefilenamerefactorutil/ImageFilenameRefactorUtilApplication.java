@@ -12,6 +12,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -110,11 +111,25 @@ public class ImageFilenameRefactorUtilApplication implements CommandLineRunner {
         String fileArg = args[0];
         Path path = Paths.get(fileArg);
 
-        MediaFileWithMetadata result = inspectSingleFileService.inspect(path);
-        var file = result.getMediaFile();
+        MediaFileWithMetadata result = this.inspectSingleFileService.inspect(path);
+        MediaFile file = result.getMediaFile();
         MetadataSnapshot meta = result.getMetadata();
 
-        // High-level summary
+        // Compute best guess date
+        Instant bestDate = null;
+        String bestDateSource = null;
+
+        if (meta.getTakenAt() != null) {
+            bestDate = meta.getTakenAt();
+            bestDateSource = "EXIF takenAt";
+        } else if (meta.getFileCreationTime() != null) {
+            bestDate = meta.getFileCreationTime();
+            bestDateSource = "Filesystem creationTime";
+        } else if (meta.getFileModifiedTime() != null) {
+            bestDate = meta.getFileModifiedTime();
+            bestDateSource = "Filesystem modifiedTime";
+        }
+
         System.out.println("========================================");
         System.out.println(" METADATA INSPECTION");
         System.out.println("========================================");
@@ -122,26 +137,49 @@ public class ImageFilenameRefactorUtilApplication implements CommandLineRunner {
         System.out.println("Type      : " + file.getMediaType());
         System.out.println("----------------------------------------");
         System.out.println("Normalized fields (our MetadataSnapshot):");
-        System.out.println("  takenAt     : " + meta.getTakenAt());
-        System.out.println("  width       : " + meta.getWidth());
-        System.out.println("  height      : " + meta.getHeight());
-        System.out.println("  cameraModel : " + meta.getCameraModel());
+        System.out.println("  takenAt (EXIF)      : " + meta.getTakenAt());
+        System.out.println("  fileCreationTime    : " + meta.getFileCreationTime());
+        System.out.println("  fileModifiedTime    : " + meta.getFileModifiedTime());
+        System.out.println("  width               : " + meta.getWidth());
+        System.out.println("  height              : " + meta.getHeight());
+        System.out.println("  cameraModel         : " + meta.getCameraModel());
         System.out.println("----------------------------------------");
-        System.out.println("Raw tags (from metadata-extractor):");
-
-        Map<String, String> rawTags = meta.getRawTags();
-        if (rawTags.isEmpty()) {
-            System.out.println("  (no tags found)");
+        System.out.println("Best-guess date for rename:");
+        if (bestDate == null) {
+            System.out.println("  (none – no EXIF or filesystem dates available)");
         } else {
-            rawTags.entrySet().stream()
-                    .sorted(Map.Entry.comparingByKey())
-                    .forEach(entry -> {
-                        String key = entry.getKey();
-                        String value = entry.getValue();
-                        // Simple formatting: key padded to 45 chars
-                        System.out.printf("  %-45s = %s%n", key, value);
-                    });
+            System.out.println("  value  : " + bestDate);
+            System.out.println("  source : " + bestDateSource);
         }
+        System.out.println("----------------------------------------");
+
+        // Date/time-ish raw tags
+        System.out.println("Raw tags (date/time-related):");
+        var dateTags = meta.getRawTags().entrySet().stream()
+                .filter(e -> {
+                    String k = e.getKey().toLowerCase();
+                    String v = e.getValue() == null ? "" : e.getValue().toLowerCase();
+                    return k.contains("date") || k.contains("time") ||
+                            v.contains("date") || v.contains("time");
+                })
+                .sorted(Map.Entry.comparingByKey())
+                .toList();
+
+        if (dateTags.isEmpty()) {
+            System.out.println("  (no obvious date/time-like tags)");
+        } else {
+            dateTags.forEach(entry -> {
+                System.out.printf("  %-45s = %s%n", entry.getKey(), entry.getValue());
+            });
+        }
+
+        System.out.println("----------------------------------------");
+        System.out.println("All raw tags (from metadata-extractor):");
+        meta.getRawTags().entrySet().stream()
+                .sorted(Map.Entry.comparingByKey())
+                .forEach(entry -> {
+                    System.out.printf("  %-45s = %s%n", entry.getKey(), entry.getValue());
+                });
 
         System.out.println("========================================");
         System.out.println(" End of inspection");
