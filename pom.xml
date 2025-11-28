@@ -47,6 +47,14 @@
 
     <build>
         <plugins>
+
+            <!-- Spring Boot Plugin -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+
+            <!-- ? -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
@@ -59,18 +67,38 @@
                     </annotationProcessorPaths>
                 </configuration>
             </plugin>
+
             <plugin>
-                <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-maven-plugin</artifactId>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.5.4</version>
                 <configuration>
-                    <excludes>
-                        <exclude>
-                            <groupId>org.projectlombok</groupId>
-                            <artifactId>lombok</artifactId>
-                        </exclude>
-                    </excludes>
+                    <useModulePath>false</useModulePath>
                 </configuration>
             </plugin>
+
+            <plugin>
+                <groupId>org.pitest</groupId>
+                <artifactId>pitest-maven</artifactId>
+                <version>1.17.0</version>
+                <configuration>
+                    <targetClasses>
+                        <param>mayureshpatel.imagefilenamerefactorutil.*</param>
+                    </targetClasses>
+                    <targetTests>
+                        <param>mayureshpatel.imagefilenamerefactorutil.*</param>
+                    </targetTests>
+                    <jvmArgs>
+                        <jvmArg>--add-opens=java.base/java.lang=ALL_UNAMED</jvmArg>
+                    </jvmArgs>
+                    <excludedClasses>
+                        <param>mayureshpatel.imagefilenamerefactorutil.ImageFilenameRefactorUtilApplication</param>
+                    </excludedClasses>
+                    <threads>4</threads>
+                    <mutationThreshold>90</mutationThreshold>
+                </configuration>
+            </plugin>
+
         </plugins>
     </build>
 
