@@ -1,6 +1,7 @@
 package org.mayureshpatel.imagefilenamerefactorutil;
 
 import lombok.extern.slf4j.Slf4j;
+import org.mayureshpatel.imagefilenamerefactorutil.application.InspectSingleFileService;
 import org.mayureshpatel.imagefilenamerefactorutil.model.MediaFile;
 import org.mayureshpatel.imagefilenamerefactorutil.model.MediaFileWithMetadata;
 import org.mayureshpatel.imagefilenamerefactorutil.model.MetadataSnapshot;
@@ -13,15 +14,19 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 @SpringBootApplication
 @Slf4j
 public class ImageFilenameRefactorUtilApplication implements CommandLineRunner {
 
     private final ScanAndExtractMetadataService scanAndExtractMetadataService;
+    private final InspectSingleFileService inspectSingleFileService;
 
-    public ImageFilenameRefactorUtilApplication(ScanAndExtractMetadataService scanAndExtractMetadataService) {
+    public ImageFilenameRefactorUtilApplication(ScanAndExtractMetadataService scanAndExtractMetadataService,
+                                                InspectSingleFileService inspectSingleFileService) {
         this.scanAndExtractMetadataService = scanAndExtractMetadataService;
+        this.inspectSingleFileService = inspectSingleFileService;
     }
 
     public static void main(String[] args) {
@@ -35,9 +40,33 @@ public class ImageFilenameRefactorUtilApplication implements CommandLineRunner {
             return;
         }
 
+        String command = args[0];
+        try {
+            switch (command) {
+                case "scan" -> handleScanCommand(Arrays.copyOfRange(args, 1, args.length));
+                case "inspect" -> handleInspectCommand(Arrays.copyOfRange(args, 1, args.length));
+                default -> {
+                    System.out.println("Unknown command: " + command);
+                    printUsage();
+                }
+            }
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error: " + e.getMessage());
+        } catch (Exception e) {
+            log.error("Unexpected error", e);
+            System.out.println("Unexpected error: " + e.getMessage());
+        }
+    }
+
+    private void handleScanCommand(String[] args) {
+        if (args.length == 0) {
+            System.out.println("scan: missing <path> argument");
+            printUsage();
+            return;
+        }
+
         String rootArg = args[0];
         boolean recursive = Arrays.asList(args).contains("--recursive");
-
         Path root = Paths.get(rootArg);
 
         log.info("Scanning {} (recursive={})", root.toAbsolutePath(), recursive);
@@ -45,22 +74,22 @@ public class ImageFilenameRefactorUtilApplication implements CommandLineRunner {
         List<MediaFileWithMetadata> results = this.scanAndExtractMetadataService.scan(root, recursive);
 
         if (results.isEmpty()) {
-            log.info("No media files found.");
+            System.out.println("No media files found.");
             return;
         }
 
-        for (MediaFileWithMetadata item : results) {
-            MediaFile mediaFile = item.getMediaFile();
-            MetadataSnapshot metadataSnapshot = item.getMetadata();
+        for (MediaFileWithMetadata result : results) {
+            MediaFile mediaFile = result.getMediaFile();
+            MetadataSnapshot metadataSnapshot = result.getMetadata();
 
-            log.info("""
-                    File: {}
-                        type:        {}
-                        takenAt:     {}
-                        width:       {}
-                        height:      {}
-                        cameraModel: {}
-                    """,
+            System.out.printf("""
+                            File: %s
+                              type     : %s
+                              takenAt  : %s
+                              size     : %s x %s
+                              camera   : %s
+                            
+                            """,
                     mediaFile.getPath(),
                     mediaFile.getMediaType(),
                     metadataSnapshot.getTakenAt(),
@@ -71,14 +100,70 @@ public class ImageFilenameRefactorUtilApplication implements CommandLineRunner {
         }
     }
 
+    private void handleInspectCommand(String[] args) {
+        if (args.length == 0) {
+            System.out.println("inspect: missing <file> argument");
+            printUsage();
+            return;
+        }
+
+        String fileArg = args[0];
+        Path path = Paths.get(fileArg);
+
+        MediaFileWithMetadata result = inspectSingleFileService.inspect(path);
+        var file = result.getMediaFile();
+        MetadataSnapshot meta = result.getMetadata();
+
+        // High-level summary
+        System.out.println("========================================");
+        System.out.println(" METADATA INSPECTION");
+        System.out.println("========================================");
+        System.out.println("File      : " + file.getPath().toAbsolutePath());
+        System.out.println("Type      : " + file.getMediaType());
+        System.out.println("----------------------------------------");
+        System.out.println("Normalized fields (our MetadataSnapshot):");
+        System.out.println("  takenAt     : " + meta.getTakenAt());
+        System.out.println("  width       : " + meta.getWidth());
+        System.out.println("  height      : " + meta.getHeight());
+        System.out.println("  cameraModel : " + meta.getCameraModel());
+        System.out.println("----------------------------------------");
+        System.out.println("Raw tags (from metadata-extractor):");
+
+        Map<String, String> rawTags = meta.getRawTags();
+        if (rawTags.isEmpty()) {
+            System.out.println("  (no tags found)");
+        } else {
+            rawTags.entrySet().stream()
+                    .sorted(Map.Entry.comparingByKey())
+                    .forEach(entry -> {
+                        String key = entry.getKey();
+                        String value = entry.getValue();
+                        // Simple formatting: key padded to 45 chars
+                        System.out.printf("  %-45s = %s%n", key, value);
+                    });
+        }
+
+        System.out.println("========================================");
+        System.out.println(" End of inspection");
+        System.out.println("========================================");
+    }
+
     private void printUsage() {
         System.out.println("""
                 Usage:
-                    java -jar image-filename-refactor-util.jar <path> [--recursive]
+                  java -jar image-filename-refactor-util.jar scan <path> [--recursive]
+                  java -jar image-filename-refactor-util.jar inspect <file>
+                
+                Commands:
+                  scan      Scan a directory for image files (JPEG, PNG, HEIC, WebP)
+                            and print a summary of key metadata.
+                
+                  inspect   Inspect a single image file and print all known metadata
+                            (normalized fields + all raw tags).
                 
                 Examples:
-                    java -jar image-filename-refactor-util.jar /home/user/Pictures
-                    java -jar image-filename-refactor-util.jar /home/user/Pictures --recursive
+                  java -jar image-filename-refactor-util.jar scan C:\\Photos --recursive
+                  java -jar image-filename-refactor-util.jar inspect C:\\Photos\\IMG_1234.HEIC
                 """);
     }
 }
